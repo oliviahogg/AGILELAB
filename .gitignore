@@ -33,3 +33,4 @@ SAMPLE_MANAGEMENT_redacted/
 # Ignore spreadsheets and other top-level stuff you don't want in this repo
 SampleManager.xlsx
 monazite_massbal_sandbox.xlsx
+FIGURES/
