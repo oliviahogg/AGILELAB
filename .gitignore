@@ -1,0 +1,35 @@
+# Ignore Python bytecode files
+*.pyc
+__pycache__/
+
+# Ignore Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Ignore virtual environment directories
+venv/
+env/
+
+# Ignore log files
+*.log
+
+# Ignore temporary files
+*.tmp
+*.swp
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore specific files and directories
+PROTOCOLS/
+DATA/
+MISC/
+EXPERIMENT_CONDITIONS/
+
+# Ignore nested Git repo so AGILELAB doesn't track it
+SAMPLE_MANAGEMENT/
+SAMPLE_MANAGEMENT_redacted/
+
+# Ignore spreadsheets and other top-level stuff you don't want in this repo
+SampleManager.xlsx
+monazite_massbal_sandbox.xlsx
