@@ -339,3 +339,81 @@ def add_static_experiment_derived_columns(
     )
 
     return out
+
+import pandas as pd
+
+
+def prepare_gwb_input_from_sql(
+    df_long,
+    concentration_col="concentration",
+    sample_col="experiment_id",
+    temperature_col="temperature_c",
+    initial_pH_col="ph_initial",
+    final_pH_col="ph_final",
+    solution_basis_col="solution_basis",
+    solution_conc_col="solution_conc_m",
+    element_map=None,
+):
+    """
+    Convert long SQL-style experiment data into a wide one-row-per-experiment
+    dataframe for GWB workflows.
+
+    This version is permissive:
+    - no internal basis filtering
+    - preserves experiment rows even if some chemistry is missing
+    - always creates requested chemistry columns
+    """
+    if element_map is None:
+        element_map = {
+            "SI": "Si",
+            "AL": "Al",
+            "NA": "Na",
+            "CA": "Ca",
+        }
+
+    df = df_long.copy()
+
+    df[sample_col] = df[sample_col].astype(str).str.strip()
+    df["element_symbol"] = df["element_symbol"].astype(str).str.upper().str.strip()
+
+    meta_cols = [
+        sample_col,
+        temperature_col,
+        initial_pH_col,
+        final_pH_col,
+        solution_basis_col,
+        solution_conc_col,
+    ]
+
+    meta = df[meta_cols].drop_duplicates(subset=[sample_col]).copy()
+
+    chem = df[df["element_symbol"].isin(element_map.keys())].copy()
+
+    chem_wide = (
+        chem.pivot_table(
+            index=sample_col,
+            columns="element_symbol",
+            values=concentration_col,
+            aggfunc="first",
+        )
+        .reset_index()
+    )
+    chem_wide.columns.name = None
+    chem_wide = chem_wide.rename(columns=element_map)
+
+    for out_col in element_map.values():
+        if out_col not in chem_wide.columns:
+            chem_wide[out_col] = pd.NA
+
+    out = meta.merge(chem_wide, on=sample_col, how="left")
+
+    out = out.rename(columns={
+        sample_col: "experiment_id",
+        temperature_col: "temperature_c",
+        initial_pH_col: "ph_initial",
+        final_pH_col: "ph_final",
+        solution_basis_col: "solution_basis",
+        solution_conc_col: "solution_conc_m",
+    })
+
+    return out
