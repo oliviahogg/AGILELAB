@@ -159,8 +159,8 @@ def build_material_chem_dataframe(
     conds = conds.dropna(subset=["material_id"])
 
     # drop original wide material columns
-    conds = conds.drop(columns=list(MATERIAL_ROLE_MAP.keys()))
-    conds = conds.dropna(subset=["material_id"])
+    #conds = conds.drop(columns=list(MATERIAL_ROLE_MAP.keys()))
+    #conds = conds.dropna(subset=["material_id"])
 
     # --- Align join keys (important for reliable merges) ---
     for df in (conds, chem, chem_elem):
