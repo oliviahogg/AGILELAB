@@ -158,7 +158,7 @@ def build_material_chem_dataframe(
     conds["material_role"] = MATERIAL_ROLE_MAP[material_column]
     conds = conds.dropna(subset=["material_id"])
 
-    # drop original wide material columns
+    # do not drop original wide material columns - keep so can be used to link experiments later
     #conds = conds.drop(columns=list(MATERIAL_ROLE_MAP.keys()))
     #conds = conds.dropna(subset=["material_id"])
 
@@ -417,3 +417,56 @@ def prepare_gwb_input_from_sql(
     })
 
     return out
+
+
+
+def make_linking_dataframe(
+    left_df,
+    right_df,
+    left_link_col,
+    right_link_col,
+    left_experiment_col="experiment_id",
+    right_experiment_col="experiment_id",
+):
+    """
+    Build a dataframe linking experiments from two datasets using a shared material ID.
+
+    Example:
+        leach.output_material_residue == flush.input_material_powder
+    """
+    left = left_df.copy()
+    right = right_df.copy()
+
+    left[left_link_col] = left[left_link_col].astype(str).str.strip()
+    right[right_link_col] = right[right_link_col].astype(str).str.strip()
+
+    left[left_experiment_col] = left[left_experiment_col].astype(str).str.strip()
+    right[right_experiment_col] = right[right_experiment_col].astype(str).str.strip()
+
+    left_links = (
+        left[[left_experiment_col, left_link_col]]
+        .dropna()
+        .drop_duplicates()
+        .rename(columns={
+            left_experiment_col: "left_experiment_id",
+            left_link_col: "link_material_id",
+        })
+    )
+
+    right_links = (
+        right[[right_experiment_col, right_link_col]]
+        .dropna()
+        .drop_duplicates()
+        .rename(columns={
+            right_experiment_col: "right_experiment_id",
+            right_link_col: "link_material_id",
+        })
+    )
+
+    linked = left_links.merge(
+        right_links,
+        on="link_material_id",
+        how="inner",
+    )
+
+    return linked
