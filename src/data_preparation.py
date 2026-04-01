@@ -471,3 +471,77 @@ def make_leach_flush_linking_dataframe(
     )
 
     return linked
+
+
+def build_leach_flush_plot_df(
+    leach_df,
+    flush_df,
+    link_df,
+    leach_element,
+    flush_element,
+    leach_value_col,
+    flush_value_col,
+    element_col="element_symbol",
+    leach_experiment_col="experiment_id",
+    flush_experiment_col="experiment_id",
+    link_leach_col="leach_experiment_id",
+    link_flush_col="flush_experiment_id",
+    leach_keep_cols=None,
+    flush_keep_cols=None,
+):
+    leach = leach_df.copy()
+    flush = flush_df.copy()
+    links = link_df.copy()
+
+    leach_keep_cols = leach_keep_cols or []
+    flush_keep_cols = flush_keep_cols or []
+
+    # --- standardise ---
+    for df, col in [(leach, leach_experiment_col), (flush, flush_experiment_col)]:
+        df[col] = df[col].astype(str).str.strip()
+
+    links[link_leach_col] = links[link_leach_col].astype(str).str.strip()
+    links[link_flush_col] = links[link_flush_col].astype(str).str.strip()
+
+    leach[element_col] = leach[element_col].astype(str).str.upper().str.strip()
+    flush[element_col] = flush[element_col].astype(str).str.upper().str.strip()
+
+    leach_element = leach_element.upper().strip()
+    flush_element = flush_element.upper().strip()
+
+    leach[leach_value_col] = pd.to_numeric(leach[leach_value_col], errors="coerce")
+    flush[flush_value_col] = pd.to_numeric(flush[flush_value_col], errors="coerce")
+
+    # --- filter + select ---
+    leach_cols = [leach_experiment_col, element_col, leach_value_col] + leach_keep_cols
+    flush_cols = [flush_experiment_col, element_col, flush_value_col] + flush_keep_cols
+
+    leach_sub = (
+        leach.loc[leach[element_col] == leach_element, leach_cols]
+        .drop_duplicates()
+        .rename(columns={
+            leach_experiment_col: link_leach_col,
+            element_col: "leach_element",
+            leach_value_col: "leach_value",
+            **{c: f"leach_{c}" for c in leach_keep_cols},
+        })
+    )
+
+    flush_sub = (
+        flush.loc[flush[element_col] == flush_element, flush_cols]
+        .drop_duplicates()
+        .rename(columns={
+            flush_experiment_col: link_flush_col,
+            element_col: "flush_element",
+            flush_value_col: "flush_value",
+            **{c: f"flush_{c}" for c in flush_keep_cols},
+        })
+    )
+
+    # --- merge ---
+    out = (
+        links.merge(leach_sub, on=link_leach_col, how="left")
+             .merge(flush_sub, on=link_flush_col, how="left")
+    )
+
+    return out
