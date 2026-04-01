@@ -420,51 +420,52 @@ def prepare_gwb_input_from_sql(
 
 
 
-def make_linking_dataframe(
-    left_df,
-    right_df,
-    left_link_col,
-    right_link_col,
-    left_experiment_col="experiment_id",
-    right_experiment_col="experiment_id",
+def make_leach_flush_linking_dataframe(
+    leach_df,
+    flush_df,
+    leach_link_col,
+    flush_link_col,
+    leach_experiment_col="experiment_id",
+    flush_experiment_col="experiment_id",
 ):
     """
-    Build a dataframe linking experiments from two datasets using a shared material ID.
+    Build a dataframe linking leach and flush experiments using a shared material ID.
 
-    Example:
-        leach.output_material_residue == flush.input_material_powder
+    Example
+    -------
+    leach.output_material_residue == flush.input_material_powder
     """
-    left = left_df.copy()
-    right = right_df.copy()
+    leach = leach_df.copy()
+    flush = flush_df.copy()
 
-    left[left_link_col] = left[left_link_col].astype(str).str.strip()
-    right[right_link_col] = right[right_link_col].astype(str).str.strip()
+    leach[leach_link_col] = leach[leach_link_col].astype(str).str.strip()
+    flush[flush_link_col] = flush[flush_link_col].astype(str).str.strip()
 
-    left[left_experiment_col] = left[left_experiment_col].astype(str).str.strip()
-    right[right_experiment_col] = right[right_experiment_col].astype(str).str.strip()
+    leach[leach_experiment_col] = leach[leach_experiment_col].astype(str).str.strip()
+    flush[flush_experiment_col] = flush[flush_experiment_col].astype(str).str.strip()
 
-    left_links = (
-        left[[left_experiment_col, left_link_col]]
+    leach_links = (
+        leach[[leach_experiment_col, leach_link_col]]
         .dropna()
         .drop_duplicates()
         .rename(columns={
-            left_experiment_col: "left_experiment_id",
-            left_link_col: "link_material_id",
+            leach_experiment_col: "leach_experiment_id",
+            leach_link_col: "link_material_id",
         })
     )
 
-    right_links = (
-        right[[right_experiment_col, right_link_col]]
+    flush_links = (
+        flush[[flush_experiment_col, flush_link_col]]
         .dropna()
         .drop_duplicates()
         .rename(columns={
-            right_experiment_col: "right_experiment_id",
-            right_link_col: "link_material_id",
+            flush_experiment_col: "flush_experiment_id",
+            flush_link_col: "link_material_id",
         })
     )
 
-    linked = left_links.merge(
-        right_links,
+    linked = leach_links.merge(
+        flush_links,
         on="link_material_id",
         how="inner",
     )
