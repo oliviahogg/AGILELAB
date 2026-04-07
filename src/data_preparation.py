@@ -369,6 +369,7 @@ def prepare_gwb_input_from_sql(
             "AL": "Al",
             "NA": "Na",
             "CA": "Ca",
+            "P": "P",
         }
 
     df = df_long.copy()
