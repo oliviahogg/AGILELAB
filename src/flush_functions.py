@@ -2,17 +2,17 @@ import re
 import pandas as pd
 
 OXIDE_TO_ELEMENT = {
-    "SIO2": {"element": "SI", "factor": 1_000_000 * (28.0855 / 60.0843)},
-    "TIO2": {"element": "TI", "factor": 1_000_000 * (47.867 / 79.8658)},
-    "AL2O3": {"element": "AL", "factor": 1_000_000 * ((2 * 26.9815) / 101.9613)},
-    "FE2O3": {"element": "FE", "factor": 1_000_000 * ((2 * 55.845) / 159.688)},
-    "FEO": {"element": "FE", "factor": 1_000_000 * (55.845 / 71.844)},
-    "MNO": {"element": "MN", "factor": 1_000_000 * (54.938 / 70.937)},
-    "MGO": {"element": "MG", "factor": 1_000_000 * (24.305 / 40.304)},
-    "CAO": {"element": "CA", "factor": 1_000_000 * (40.078 / 56.077)},
-    "NA2O": {"element": "NA", "factor": 1_000_000 * ((2 * 22.9898) / 61.9789)},
-    "K2O": {"element": "K", "factor": 1_000_000 * ((2 * 39.0983) / 94.196)},
-    "P2O5": {"element": "P", "factor": 1_000_000 * ((2 * 30.9738) / 141.9445)},
+    "SIO2": {"element": "SI", "factor": 10000 * (28.0855 / 60.0843)},
+    "TIO2": {"element": "TI", "factor": 10000 * (47.867 / 79.8658)},
+    "AL2O3": {"element": "AL", "factor": 10000 * ((2 * 26.9815) / 101.9613)},
+    "FE2O3": {"element": "FE", "factor": 10000 * ((2 * 55.845) / 159.688)},
+    "FEO": {"element": "FE", "factor": 10000 * (55.845 / 71.844)},
+    "MNO": {"element": "MN", "factor": 10000 * (54.938 / 70.937)},
+    "MGO": {"element": "MG", "factor": 10000 * (24.305 / 40.304)},
+    "CAO": {"element": "CA", "factor": 10000 * (40.078 / 56.077)},
+    "NA2O": {"element": "NA", "factor": 10000 * ((2 * 22.9898) / 61.9789)},
+    "K2O": {"element": "K", "factor": 10000 * ((2 * 39.0983) / 94.196)},
+    "P2O5": {"element": "P", "factor": 10000 * ((2 * 30.9738) / 141.9445)},
 }
 
 def prepare_bulk_rock_long(
