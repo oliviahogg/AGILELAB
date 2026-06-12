@@ -25,6 +25,7 @@ PROTOCOLS/
 DATA/
 MISC/
 EXPERIMENT_CONDITIONS/
+LOGGING/
 
 # Ignore nested Git repo so AGILELAB doesn't track it
 SAMPLE_MANAGEMENT/
