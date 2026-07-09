@@ -1,5 +1,0 @@
-name: rxtive_transp
-channels:
-  - https://repo.anaconda.com/pkgs/main
-  - https://repo.anaconda.com/pkgs/r
-prefix: /Users/ollie/opt/anaconda3/envs/rxtive_transp
