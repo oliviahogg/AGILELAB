@@ -1,37 +1,26 @@
-# Ignore Python bytecode files
-*.pyc
-__pycache__/
+# Keep this repo focused on reusable code and top-level notebooks.
+# Everything else at the root is ignored unless explicitly unignored below.
+*
 
-# Ignore Jupyter Notebook checkpoints
-.ipynb_checkpoints/
+!.gitignore
+!README.md
+!pyproject.toml
+!requirements.txt
+!src/
+!src/**
+!NOTEBOOKS/
+!NOTEBOOKS/**
 
-# Ignore virtual environment directories
+# Python / notebook artifacts inside tracked trees
+**/__pycache__/
+**/*.pyc
+**/.ipynb_checkpoints/
+
+# Local environments and editor/system files
 venv/
 env/
-
-# Ignore log files
-*.log
-
-# Ignore temporary files
-*.tmp
-*.swp
-
-# Ignore system files
 .DS_Store
 Thumbs.db
-
-# Ignore specific files and directories
-PROTOCOLS/
-DATA/
-MISC/
-EXPERIMENT_CONDITIONS/
-LOGGING/
-
-# Ignore nested Git repo so AGILELAB doesn't track it
-SAMPLE_MANAGEMENT/
-SAMPLE_MANAGEMENT_redacted/
-
-# Ignore spreadsheets and other top-level stuff you don't want in this repo
-SampleManager.xlsx
-monazite_massbal_sandbox.xlsx
-FIGURES/
+*.log
+*.tmp
+*.swp

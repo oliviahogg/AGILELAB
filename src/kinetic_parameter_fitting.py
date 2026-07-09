@@ -37,6 +37,56 @@ from scipy.optimize import least_squares
 R_GAS_CONSTANT = 8.314
 
 
+def calc_far_ebqm_k(
+    SiO2_kgkg,
+    As_m2kg,
+    time_sec,
+    FRR,
+    Msi=0.06008
+):
+    """
+    Calculate apparent far-from-equilibrium dissolution rate constant k.
+
+    Parameters
+    ----------
+    SiO2_kgkg : float or array-like
+        Dissolved SiO2 concentration as kg SiO2 / kg water.
+    As_m2kg : float or array-like
+        Specific surface area as m2 / kg rock.
+    time_sec : float or array-like
+        Reaction time in seconds.
+    FRR : float or array-like
+        Fluid-to-rock ratio as kg water / kg rock.
+    Msi : float, default 0.06008
+        Molar mass of SiO2 in kg/mol.
+
+    Returns
+    -------
+    float or numpy.ndarray
+        Apparent dissolution rate constant k in mol/m2/s.
+
+    Notes
+    -----
+    k = (SiO2_kgkg * FRR) / (As_m2kg * Msi * time_sec)
+    """
+
+    sio2_kgkg = np.asarray(SiO2_kgkg, dtype=float)
+    as_m2kg = np.asarray(As_m2kg, dtype=float)
+    time_sec = np.asarray(time_sec, dtype=float)
+    frr = np.asarray(FRR, dtype=float)
+
+    denominator = as_m2kg * float(Msi) * time_sec
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        k = (sio2_kgkg * frr) / denominator
+        k = np.where(denominator > 0, k, np.nan)
+
+    if np.ndim(k) == 0:
+        return float(k)
+
+    return k
+
+
 def convert_trial_parameters_to_kinetic_dict(trial_parameters):
     """
     Convert the optimiser parameter vector into the standard kinetic_params
@@ -156,6 +206,19 @@ def fit_simultaneous_log_kinetic_parameters(
     Fit acid, basic and neutral kinetic parameters simultaneously using
     log10(rate) residuals.
 
+    Important identifiability note
+    ------------------------------
+    If the input dataset only spans caustic pH conditions (for example,
+    approximately pH 10 to 12), the optimiser is usually informed mainly by
+    the basic branch. In that case, acid and neutral parameters can become
+    weakly constrained and may drift to extreme values while still producing a
+    good fit over the observed pH window.
+
+    Practical guidance for caustic-only datasets:
+    - Treat Ac/Eac/nc as the primary estimable parameters.
+    - Fix or tightly bound acid/neutral terms to literature or prior values.
+    - Or fit a reduced basic-only model if branch-specific fitting is desired.
+
     Parameters
     ----------
     df : pandas.DataFrame
@@ -224,6 +287,7 @@ def fit_simultaneous_log_kinetic_parameters(
 
     # Default lower bounds.
     # These prevent the optimiser from exploring clearly unrealistic regions.
+    # For caustic-only datasets, consider tightening acid/neutral bounds.
     if lower_bounds is None:
         lower_bounds = [
             -30, 0, 0.0,       # acid
@@ -232,6 +296,7 @@ def fit_simultaneous_log_kinetic_parameters(
         ]
 
     # Default upper bounds.
+    # For caustic-only datasets, consider tightening acid/neutral bounds.
     if upper_bounds is None:
         upper_bounds = [
             5, 200000, 3.0,    # acid

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agilelab-static-analysis"
+version = "0.1.0"
+description = "Reusable notebook support code for AGILELAB static experiment analysis"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+  "openpyxl>=3.1",
+  "pandas>=2.2",
+  "pygcc",
+  "scipy>=1.11",
+  "seaborn>=0.13",
+  "natsort>=8.4",
+  "scikit-learn>=1.4",
+]
+
+[tool.setuptools]
+packages = ["src"]
